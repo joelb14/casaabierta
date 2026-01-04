@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>ESPE – Laboratorio Virtual de pH</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+  --verde:#0A5C2D;
+  --verdeClaro:#1f8f4d;
+  --amarillo:#FFD700;
+  --rojo:#C70039;
+  --negro:#111;
+}
+
+body{
+  background:var(--negro);
+  font-family: Arial;
+  margin:0;
+  color:white;
+}
+
+header{
+  background:linear-gradient(90deg, var(--verde), var(--verdeClaro));
+  padding:25px;
+  text-align:center;
+  border-bottom:5px solid var(--amarillo);
+}
+
+header h1{
+  margin:0;
+  color:var(--amarillo);
+  font-weight:bold;
+}
+
+header h3{
+  margin:5px 0;
+  color:white;
+}
+
+.badge{
+  background:var(--rojo);
+  padding:5px 10px;
+  border-radius:8px;
+}
+
+.container{
+  width:90%;
+  margin:auto;
+  margin-top:25px;
+}
+
+.card{
+  background:#0f3020;
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:20px;
+  border:2px solid var(--verdeClaro);
+  box-shadow:0px 0px 10px #0aff6c55;
+}
+
+.card h2{
+  margin-top:0;
+  color:var(--amarillo);
+}
+
+input, select{
+  padding:8px;
+  border-radius:6px;
+  border:none;
+  margin:6px 0;
+  width:100%;
+  background:#d6ffd6;
+  color:#000;
+}
+
+button{
+  background:var(--rojo);
+  color:white;
+  border:none;
+  padding:10px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+button:hover{
+  background:var(--amarillo);
+  color:black;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+  background:white;
+  color:black;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+th{
+  background:var(--verde);
+  color:white;
+  padding:8px;
+}
+
+td{
+  border:1px solid #ccc;
+  text-align:center;
+  padding:5px;
+}
+
+canvas{
+  background:white;
+  border-radius:10px;
+  padding:10px;
+  margin-top:10px;
+}
+
+.pie{
+  margin-top:40px;
+  text-align:center;
+  color:#ccc;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>UNIVERSIDAD DE LAS FUERZAS ARMADAS – ESPE</h1>
+  <h3>Ingeniería en Telecomunicaciones</h3>
+  <span class="badge">Ciencias Exactas – Química I</span>
+  <p>Docente: Mgtr. Milton Quinga</p>
+  <p>Grupo: Bravo Joel • López Neivy • Salinas Alejandro • Pérez Yuri</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+  <h2>Objetivo</h2>
+  <p>
+  Analizar el pH de sustancias cotidianas y relacionarlo con
+  el proceso de pardeamiento enzimático en alimentos como papa y manzana.
+  </p>
+</div>
+
+<div class="card">
+  <h2>Marco conceptual</h2>
+  <p><b>pH = −log₁₀[H⁺]</b></p>
+  <p><b>pOH = −log₁₀[OH⁻]</b></p>
+  <p><b>pH + pOH = 14</b></p>
+
+  <ul>
+    <li><b>pH bajo → oxidación lenta</b></li>
+    <li><b>pH neutro → oxidación media</b></li>
+    <li><b>pH básico → oxidación rápida</b></li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>Disociación de sustancias</h2>
+  <select id="sustancia" onchange="mostrarDisociacion()">
+    <option value="">Seleccione</option>
+    <option value="vinagre">Vinagre</option>
+    <option value="limon">Jugo de limón</option>
+    <option value="agua">Agua</option>
+    <option value="bicarbonato">Bicarbonato</option>
+    <option value="detergente">Detergente</option>
+  </select>
+
+  <pre id="disociacion"></pre>
+  <p id="explicacionDisociacion"></p>
+</div>
+
+<div class="card">
+  <h2>Constantes químicas</h2>
+  <table>
+  <tr><th>Sustancia</th><th>Constante</th></tr>
+  <tr><td>Ácido acético</td><td>Ka = 1.8×10⁻⁵</td></tr>
+  <tr><td>Ácido cítrico</td><td>Ka = 7.4×10⁻⁴</td></tr>
+  <tr><td>Agua</td><td>Kw = 1.0×10⁻¹⁴</td></tr>
+  <tr><td>Bicarbonato</td><td>Kb = 2.3×10⁻⁸</td></tr>
+  <tr><td>Detergente</td><td>Kb ≈ 1.0×10⁻⁵</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Cálculo de pH + Tabla ICE</h2>
+
+  <select id="sustanciaCalc">
+    <option value="vinagre">Vinagre</option>
+    <option value="limon">Limón</option>
+    <option value="bicarbonato">Bicarbonato</option>
+    <option value="detergente">Detergente</option>
+  </select>
+
+  <input id="concentracion" type="number" placeholder="% m/v">
+  <input id="Kmanual" type="number" placeholder="Ka/Kb opcional">
+
+  <button onclick="calcularPHmv()">Calcular</button>
+
+  <h3 id="resultado"></h3>
+
+  <h3>Tabla ICE</h3>
+  <table id="iceTable"></table>
+
+  <h3>Procedimiento matemático</h3>
+  <pre id="procedimiento"></pre>
+</div>
+
+<div class="card">
+  <h2>Molaridad directa</h2>
+
+  <select id="sustanciaM">
+    <option value="acido">Ácido débil</option>
+    <option value="base">Base débil</option>
+  </select>
+
+  <input id="M" type="number" placeholder="M (mol/L)">
+  <input id="Kdirecta" type="number" placeholder="Ka o Kb">
+
+  <button onclick="calcularConM()">Calcular</button>
+
+  <h3 id="resultadoM"></h3>
+  <pre id="pasosM"></pre>
+</div>
+
+<div class="card">
+  <h2>Análisis experimental vs teórico</h2>
+
+  <input id="muestraPH" placeholder="Muestra">
+  <input id="phExp" type="number" step="0.01" placeholder="pH experimental">
+  <input id="phTeo" type="number" step="0.01" placeholder="pH teórico">
+
+  <button onclick="agregarPH()">Agregar</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Muestra</th>
+        <th>pH experimental</th>
+        <th>pH teórico</th>
+        <th>Error (%)</th>
+      </tr>
+    </thead>
+    <tbody id="tablaPH"></tbody>
+  </table>
+
+  <canvas id="grafPH"></canvas>
+</div>
+
+<!-- 🎮 SIMULADOR INTERACTIVO -->
+<div class="card">
+  <h2>Simulador interactivo de pardeamiento</h2>
+
+  <div>
+    <h3>Seleccione muestra</h3>
+    <button onclick="setSample('Papa')">Papa</button>
+    <button onclick="setSample('Manzana')">Manzana</button>
+  </div>
+
+  <div id="simCircle"
+    style="width:180px;height:180px;margin:15px auto;border-radius:50%;
+    background:#ffd28a;border:6px solid #bfa27a;transition:filter 0.5s;">
+  </div>
+
+  <h3>Seleccione medio</h3>
+  <button onclick="setCondicion('acido')">Ácido</button>
+  <button onclick="setCondicion('neutro')">Neutro</button>
+  <button onclick="setCondicion('basico')">Básico</button>
+
+  <div class="panel">
+    <b>Muestra:</b> <span id="simMuestra">—</span><br>
+    <b>Condición:</b> <span id="simCondicion">—</span><br>
+    <b>Tiempo:</b> <span id="simTiempo">0</span> min<br>
+    <b>Pardeamiento:</b> <span id="simGrado">0</span> / 10
+  </div>
+
+  <button onclick="reiniciarSimulacion()">Reiniciar simulación</button>
+
+  <h3>Historial de simulaciones</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Muestra</th>
+        <th>Condición</th>
+        <th>Tiempo</th>
+        <th>Grado</th>
+      </tr>
+    </thead>
+    <tbody id="historialSim"></tbody>
+  </table>
+
+  <h3>Gráfica comparativa</h3>
+  <canvas id="grafComparativa"></canvas>
+
+  <h3>Datos de la simulación actual</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Minuto</th>
+        <th>Grado</th>
+      </tr>
+    </thead>
+    <tbody id="tablaSim"></tbody>
+  </table>
+</div>
+
+<p class="pie">
+Proyecto académico ESPE • Ciencias Exactas – Química I
+</p>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
